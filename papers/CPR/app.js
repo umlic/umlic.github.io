@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const all = query => Array.from(document.querySelectorAll(query));
-let which=0, frame=1, metric=0;
+let which=0, frame=1;
 const taskIds=['pick-place','drawer-close','peg-insert-side','push','reach','door-open','drawer-open','button-press-topdown','window-open','window-close'];
 const names=['Pick and place','Close drawer','Peg insertion','Push','Reach','Open door','Open drawer','Button press','Open window','Close window'];
 // Each caption describes only the four selected frames in Figure F.2.
@@ -63,23 +63,40 @@ $('openCurves').onclick = event => {
  $('curveZoom').showModal();
  $('curveZoom').querySelector('.pan').scrollLeft=0;
 };
-function renderResult(){
- all('#metrics button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===metric)));
- const rows=window.benchmark.map(r=>[r[0],r[metric*2+1],r[metric*2+2]]).sort((a,b)=>b[1]-a[1]);
- const cpr = rows.find(row => row[0] === 'CPR');
- const other = rows.find(row => row[0] !== 'CPR');
- $('score').textContent=cpr[1].toFixed(1)+'%';
- const point=(cpr[1]-other[1]).toFixed(1);
- $('keyResult').textContent=metric===3?'Mean success on the lowest ten tasks':'CPR leads '+other[0]+' by '+point+' percentage points';
- $('explanation').textContent=[
-  'The gains on push and pick-place come alongside high success on easier tasks such as drawer-close.',
-  'CPR does well with a hammer and a stick. Other methods do better when the robot has to pull a handle upward.',
-  'Each method has its own set of difficult tasks. Soft Modules averages 21.2% on its lowest 20.',
-  'The other eight methods average 0.0% on their lowest ten tasks.'
- ][metric];
- $('bars').innerHTML=rows.map(([name,value,sd])=>'<div class="bar'+(name === 'CPR' ? ' is-cpr' : '')+'" role="listitem"><span>'+name+'</span><span class="meter"><i style="width:'+value+'%"></i></span><span>'+value.toFixed(1)+' ± '+sd.toFixed(1)+'%</span></div>').join('');
+const benchmarkButtons = all('#metrics button');
+const cprScores = window.benchmark.find(([method]) => method === 'CPR');
+
+function renderBenchmark(index) {
+  const meanColumn = index * 2 + 1;
+  const rows = window.benchmark
+    .map(row => [row[0], row[meanColumn], row[meanColumn + 1]])
+    .sort((a, b) => b[1] - a[1]);
+  const [baseline, baselineMean] = rows.find(([method]) => method !== 'CPR');
+  const margin = (cprScores[meanColumn] - baselineMean).toFixed(1);
+  const label = benchmarkButtons[index].querySelector('span').textContent;
+
+  benchmarkButtons.forEach((button, position) => {
+    button.setAttribute('aria-pressed', String(position === index));
+  });
+  $('benchmark-title').textContent = `${label} comparison`;
+  $('benchmark-lead').textContent = `CPR leads ${baseline}, the strongest baseline in this comparison, by ${margin} percentage points.`;
+  $('benchmark-rows').innerHTML = rows.map(([method, mean, deviation]) => `
+    <tr${method === 'CPR' ? ' class="is-cpr"' : ''}>
+      <th scope="row">${method}</th>
+      <td><span class="meter" aria-hidden="true"><span style="width: ${mean}%"></span></span></td>
+      <td>${mean.toFixed(1)} ± ${deviation.toFixed(1)}%</td>
+    </tr>
+  `).join('');
 }
-$('metrics').onclick=e=>{const b=e.target.closest('button');if(b){metric=Number(b.dataset.metric);renderResult()}};
+
+benchmarkButtons.forEach((button, index) => {
+  const score = `${cprScores[index * 2 + 1].toFixed(1)}%`;
+  button.querySelector('strong').textContent = score;
+  button.setAttribute('aria-label', `${button.querySelector('span').textContent}, CPR mean success ${score}`);
+  button.addEventListener('click', () => renderBenchmark(index));
+});
 $('task').replaceChildren(...names.map((name,i)=>new Option(name,i)));
-$('metrics').innerHTML=['MT10','MT50','MT50 · Worst 20','MT50 · Worst 10'].map((s,i)=>'<button data-metric="'+i+'">'+s+'</button>').join('');
-renderTask();renderResult();
+renderTask();
+renderBenchmark(0);
+$('benchmark-panel').hidden = false;
+$('benchmark-fallback').hidden = true;

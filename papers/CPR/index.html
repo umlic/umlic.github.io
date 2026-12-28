@@ -13,9 +13,9 @@
   <link rel="canonical" href="https://umlic.github.io/papers/CPR/">
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
   <link rel="stylesheet" href="../../styles.css">
-  <link rel="stylesheet" href="cpr.css">
-  <script src="assets/data.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="cpr.css?v=2">
+  <script src="assets/data.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,6 +38,7 @@
   <div class="project-actions">
     <a class="button" href="https://openreview.net/forum?id=RJFg8cPbL0" target="_blank" rel="noopener">Paper on OpenReview <span aria-hidden="true">↗</span></a>
     <a class="text-link" href="#demo">Explore task episodes <span aria-hidden="true">↓</span></a>
+    <a class="text-link" href="#results">View results <span aria-hidden="true">↓</span></a>
   </div>
 
   <section class="detail-summary" aria-labelledby="overview-title">
@@ -90,18 +91,35 @@
   </section>
 
   <section class="cpr-section" id="results" aria-labelledby="results-title">
-    <div class="cpr-section-heading"><div><h2 id="results-title">Results on Meta-World</h2><p>Compare mean success across five seeds without resetting network parameters.</p></div></div>
-    <div class="metrics" id="metrics" role="group" aria-label="Benchmark"></div>
-    <div class="chart">
-      <div class="chart-lead"><strong id="score"></strong><h3 id="keyResult" aria-live="polite"></h3><p id="explanation"></p></div>
-      <div id="bars" role="list" aria-label="Mean success with standard deviation by method"></div>
+    <div class="cpr-section-heading"><div><h2 id="results-title">Results on Meta-World</h2><p>Mean success across five seeds for training without parameter resets.</p></div></div>
+    <div class="benchmark-panel" id="benchmark-panel" hidden>
+      <div class="metrics" id="metrics" role="group" aria-label="Compare methods by benchmark">
+        <button type="button" aria-pressed="true" aria-controls="benchmark-table"><span>MT10</span><strong></strong></button>
+        <button type="button" aria-pressed="false" aria-controls="benchmark-table"><span>MT50</span><strong></strong></button>
+      </div>
+      <div class="benchmark-heading" aria-live="polite">
+        <h3 id="benchmark-title"></h3>
+        <p id="benchmark-lead"></p>
+      </div>
+      <table class="benchmark-table" id="benchmark-table" aria-labelledby="benchmark-title">
+        <thead><tr>
+          <th scope="col">Method</th>
+          <th scope="col"><span class="sr-only">Success rate scale</span><span class="benchmark-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></span></th>
+          <th scope="col">Mean ± SD</th>
+        </tr></thead>
+        <tbody id="benchmark-rows"></tbody>
+      </table>
     </div>
-    <noscript><p>Without parameter resets, CPR reaches 97.0% mean success on MT10. Download the benchmark results below for the full comparison.</p></noscript>
+    <p id="benchmark-fallback">CPR reaches 97.0% mean success on MT10 and 72.7% on MT50.</p>
+    <div class="benchmark-source">
+      <p>The most difficult MT50 tasks remain challenging. See Table 1 for the breakdown.</p>
+      <a href="assets/results.csv" download>Download full benchmark results <span>(CSV)</span></a>
+    </div>
     <div class="cpr-notes">
       <details><summary>Training with parameter resets</summary><p>With parameter resets, CPR reaches 99.1% on MT10 and 74.6% on MT50. HyMTRL reaches 77.6% on MT50. See Table 2 in the paper for all four methods.</p></details>
-      <details><summary>Limits on the hardest tasks</summary><p>CPR averages 34.5% on its lowest 20 MT50 tasks and 0.5% on its lowest ten. If a useful experience never occurs, CPR cannot give it additional weight. Because CPR ranks tasks by return, large differences in reward scale can also affect the ranking.</p></details>
     </div>
     <figure class="curves">
+      <h3>MT10 learning curves</h3>
       <a href="assets/mt10.png" id="openCurves" aria-label="Enlarge all ten learning curves" aria-haspopup="dialog">
         <img width="2396" height="754" src="assets/mt10.png" loading="lazy" alt="Meta-World MT10 learning curves. CPR is the orange curve. On pick-place it rises above 75%, while on drawer-close most methods converge near 100%.">
       </a>
@@ -113,7 +131,6 @@
     <h2 id="resources-title">Research resources</h2>
     <div class="resource-links">
       <a href="https://openreview.net/forum?id=RJFg8cPbL0" target="_blank" rel="noopener">Paper on OpenReview <span aria-hidden="true">↗</span></a>
-      <a href="assets/results.csv" download>Benchmark results <span>CSV</span></a>
       <a href="assets/trajectories.csv" download>MT10 frame measurements <span>CSV</span></a>
     </div>
   </section>
